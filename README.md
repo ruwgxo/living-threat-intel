@@ -1,19 +1,14 @@
 # living-threat-intel
 
-**Self-updating threat intelligence platform. Runs on GitHub Actions; under $3/month (only the optional AI summaries are paid).**
-
-Aggregates CVEs, IOCs, and threat actor activity from 4+ sources daily. Generates AI-powered weekly summaries, YARA/Sigma detection rules, and a queryable YAML data store — all without a server or database.
-
-`daily-collection` — runs 02:00 UTC | `weekly-summary` — runs Sunday 06:00 UTC
-
----
----
+Tools for collecting threat intelligence, deduplicating records and generating
+draft rules for review. Start with a local run. Scheduling is optional and
+requires separate configuration.
 
 ## What It Does
 
-- **Daily collection** at 02:00 UTC from CISA KEV, NVD CVE API, AlienVault OTX, and abuse.ch URLhaus
+- **Collection** from CISA KEV, NVD CVE API, AlienVault OTX, and abuse.ch URLhaus
 - **Deduplication** across sources with cross-source confidence scoring
-- **YARA + Sigma rule generation** from collected IOCs — ready to deploy to your SIEM
+- **YARA + Sigma rule generation** from collected IOCs — review and test before use
 - **Weekly AI summary** (Claude API) in both executive and technical formats
 - **Git as database** — all data in version-controlled YAML, human-readable and diffable
 
@@ -38,17 +33,15 @@ cp .env.example .env
 # Fill in your API keys in .env
 ```
 
-### 2. Add repository secrets (GitHub)
+### 2. Configure keys in your local environment
 
 ```
-Settings → Secrets → Actions → New secret:
-
 NVD_API_KEY        # optional but recommended
 OTX_API_KEY        # required for OTX collector
 ANTHROPIC_API_KEY  # required for weekly summaries
 ```
 
-Get free API keys:
+Keep credentials out of version control. Optional summaries may incur API charges.
 - NVD: https://nvd.nist.gov/developers/request-an-api-key
 - OTX: https://otx.alienvault.com (sign up, go to Settings → API Key)
 - Anthropic: https://console.anthropic.com
@@ -66,17 +59,9 @@ python implementation/processors/deduplicator.py $(date +%Y-%m-%d)
 python implementation/analyzers/summarizer.py
 ```
 
-### 4. Enable GitHub Actions
-
-The workflows are in `deployment/.github/workflows/`. Copy them to `.github/workflows/` in your repo root:
-
-```bash
-cp -r deployment/.github .github
-```
-
-GitHub Actions runs daily collection at 02:00 UTC automatically. Weekly summaries run Sunday at 06:00 UTC.
-
 ## Output Structure
+
+The examples below illustrate the intended output layout.
 
 ```
 data/
@@ -118,18 +103,6 @@ iocs:
     tags: ["c2", "botnet"]
 ```
 
-## Cost
-
-| Component | Cost |
-|-----------|------|
-| GitHub Actions | Free (2,000 min/month, public repo unlimited) |
-| CISA KEV | Free |
-| NVD API | Free |
-| AlienVault OTX | Free |
-| abuse.ch URLhaus | Free |
-| Claude API (weekly) | ~$0.05/week at Sonnet pricing |
-| **Total** | **< $3/month** |
-
 ## Project Structure
 
 ```
@@ -151,10 +124,6 @@ living-threat-intel/
 │   │   └── yara_generator.py
 │   └── utils/
 │       └── storage.py
-├── deployment/
-│   └── .github/workflows/
-│       ├── daily-collection.yml
-│       └── weekly-summary.yml
 └── data/                  # Git-native data store
     ├── daily/
     ├── weekly/
@@ -190,4 +159,4 @@ Then add it to `run_all.py`'s `build_collectors()`.
 ## Author
 
 Raghav Dinesh · [github.com/ruwgxo](https://github.com/ruwgxo)  
-Security architect · working in security since 2012
+Software engineering since 2012
